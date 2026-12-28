@@ -172,7 +172,9 @@ Object.assign(D,MORE);
 // 参考レート（1RMあたり、2026-12-28時点）。円は1RM=40円
 const CURS={MYR:['RM',1],JPY:['¥',40],USD:['US$',.24],SGD:['S$',.312],CNY:['CN¥',1.61],HKD:['HK$',1.884],TWD:['NT$',7.94],KRW:['₩',321],THB:['฿',8.18],IDR:['Rp',4431],VND:['₫',6232],EUR:['€',.225],GBP:['£',.188],AUD:['A$',.369],AED:['AED',.883],SAR:['SAR',.902],INR:['₹',22.3],PHP:['₱',15.4],CHF:['CHF',.207]};
 let pref={};try{pref=JSON.parse(localStorage.getItem('charter-pref'))||{}}catch(e){}
-let L=Math.max(0,LANGS.findIndex(l=>l[0]===pref.lang)),C=CURS[pref.cur]?pref.cur:'JPY';
+// 初回は端末の言語に合わせる（該当なしは英語）
+const browserLang=()=>{const n=navigator.language||'ja';if(/^zh-(TW|HK|Hant)/i.test(n))return'zh-TW';const k=n.slice(0,2);return LANGS.some(l=>l[0]===k)?k:'en'};
+let L=LANGS.findIndex(l=>l[0]===(pref.lang||browserLang())),C=CURS[pref.cur]?pref.cur:browserLang()==='ja'?'JPY':'MYR';
 const savePref=()=>{try{localStorage.setItem('charter-pref',JSON.stringify({lang:LANGS[L][0],cur:C}))}catch(e){}};
 const t=(k,v)=>{let s=D[k][L];for(const x in v||{})s=s.replace('{'+x+'}',v[x]);return s};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
